@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+data/
+exports/
+reports/
+Guidlines_internship.pdf
+BMED_Internship_Marking_Scheme*.docx

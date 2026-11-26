@@ -1,0 +1,103 @@
+"""Unit tests for zero-token deterministic rubric checks, Placement Track classification, and AI forensics."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import fitz
+
+from app.deterministic import analyze_deterministic
+from app.extractor import extract_document
+from tests.conftest import (
+    make_ai_generated_pdf,
+    make_flawed_docx,
+    make_good_bmed_pdf,
+    make_online_course_pdf,
+)
+
+
+def test_good_bmed_pdf_metadata_ieee_and_attachments(isolated_env: Path) -> None:
+    pdf_path = make_good_bmed_pdf(isolated_env / "good_bmed.pdf")
+    doc = extract_document(pdf_path, run_ocr=False)
+    det = analyze_deterministic(doc)
+
+    assert det.index_number == "7284512"
+    assert det.reference_number == "20945120"
+    assert "Biomedical Engineering" in det.programme
+    assert "September" in det.training_period
+    assert det.has_login_sheet is True
+    assert det.has_appraisal_form is True
+    assert det.attachment_gate_passed is True
+    assert det.internship_mode == "in_person"
+    assert det.is_online_course is False
+    assert det.figure_sequence_ok is True
+    assert det.has_references_section is True
+    assert det.reference_count == 2
+    assert det.ieee_compliant_count == 2
+    assert det.ieee_one_to_one_match is True
+    assert det.ai_generated_flagged is False
+
+
+def test_online_course_exemption_and_trailing_period_references(isolated_env: Path) -> None:
+    pdf_path = make_online_course_pdf(isolated_env / "udemy_course.pdf")
+    doc = extract_document(pdf_path, run_ocr=False)
+    det = analyze_deterministic(doc)
+
+    assert det.internship_mode == "online_course"
+    assert det.is_online_course is True
+    assert det.has_completion_certificate is True
+    assert det.attachment_gate_passed is True
+    assert det.suggested_mechanical_score >= 4.0
+    # Verify "5.0 REFERENCES." with trailing period is detected cleanly
+    assert det.has_references_section is True
+    assert det.reference_count == 1
+    assert det.ieee_compliant_count == 1
+
+
+def test_in_person_mentioning_coursera_is_not_misclassified_online(isolated_env: Path) -> None:
+    """Regression test: an in-person hospital intern mentioning an online tutorial must stay in_person."""
+    pdf_path = isolated_env / "hospital_with_coursera.pdf"
+    doc = fitz.open()
+    doc.new_page().insert_text(
+        (72, 72),
+        "AN INTERNSHIP REPORT ON CLINICAL ENGINEERING ATTACHMENT AT THE BANK HOSPITAL\n"
+        "Index Number: 7292723\nProgramme: BSc. Biomedical Engineering\nAcademic Year: 2025/2026\n",
+    )
+    doc.new_page().insert_text(
+        (72, 72),
+        "Week 3: In addition to repairing patient monitors, I watched a Cisco Networking Academy online course.\n",
+    )
+    doc.new_page().insert_text(
+        (72, 72),
+        "Our Ref: CoE-VACT/2026\n2025/2026 Vacation Training Log Sheet\nSupervisor Appraisal Form\n",
+    )
+    doc.save(str(pdf_path))
+    doc.close()
+
+    det = analyze_deterministic(extract_document(pdf_path, run_ocr=False))
+    assert det.internship_mode == "in_person"
+    assert det.is_online_course is False
+    assert det.attachment_gate_passed is True
+
+
+def test_ai_generated_forensics_flags_student_name_header_and_ghostscript(isolated_env: Path) -> None:
+    pdf_path = make_ai_generated_pdf(isolated_env / "ai_gen.pdf")
+    doc = extract_document(pdf_path, run_ocr=False)
+    det = analyze_deterministic(doc)
+
+    assert det.ai_generated_flagged is True
+    assert det.ai_suspicion_level == "High"
+    assert any("running header" in ev.lower() for ev in det.ai_forensic_evidence)
+    assert any("ghostscript" in ev.lower() for ev in det.ai_forensic_evidence)
+    assert any("AI-GENERATED DOCUMENT FLAGGED" in f for f in det.flags)
+
+
+def test_flawed_docx_catches_out_of_order_figures_and_missing_forms(isolated_env: Path) -> None:
+    docx_path = make_flawed_docx(isolated_env / "flawed.docx")
+    doc = extract_document(docx_path, run_ocr=False)
+    det = analyze_deterministic(doc)
+
+    assert det.attachment_gate_passed is False
+    assert det.figure_sequence_ok is False
+    assert det.has_references_section is False
+    assert det.ai_suspicion_level in ("Moderate", "High")

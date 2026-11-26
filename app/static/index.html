@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COEMA-AI — Minimalist Internship Report Marker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F3F5F4',
+            surface: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#64748B',
+            line: '#E2E8F0',
+            tealbrand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              600: '#0F766E',
+              700: '#115E59',
+              800: '#134E4A',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { font-size: 16px; }
+    body {
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+      background-color: #EEF3F2;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(153, 246, 228, 0.48) 0px, transparent 46%),
+        radial-gradient(at 88% 10%, rgba(254, 243, 199, 0.55) 0px, transparent 45%),
+        radial-gradient(at 82% 88%, rgba(186, 230, 253, 0.48) 0px, transparent 48%),
+        radial-gradient(at 15% 85%, rgba(204, 251, 241, 0.42) 0px, transparent 46%);
+      background-attachment: fixed;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Frosted Glass Panes */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+    }
+    .glass-pane {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 10px 28px rgba(15, 118, 110, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .glass-inset {
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(10px);
+    }
+    .studio-bg {
+      background-color: #EDF2F1;
+      background-image:
+        radial-gradient(at 10% 15%, rgba(153, 246, 228, 0.42) 0px, transparent 50%),
+        radial-gradient(at 92% 18%, rgba(254, 243, 199, 0.45) 0px, transparent 48%),
+        radial-gradient(at 80% 90%, rgba(186, 230, 253, 0.45) 0px, transparent 50%);
+    }
+
+    /* Aesthetic minimalist range slider */
+    input[type="range"].mark-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+    input[type="range"].mark-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #0F766E;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].mark-slider::-webkit-slider-thumb:hover { transform: scale(1.16); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.34); backdrop-filter: blur(8px); }
+
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.32); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-[14.5px]">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden px-5 py-3 rounded-2xl bg-ink/90 backdrop-blur-md text-white text-sm font-medium shadow-xl border border-white/15 transition-all"></div>
+
+  <!-- ==================== VIEW 1: MINIMALIST GLASS DASHBOARD ==================== -->
+  <div id="dashboardView" class="flex-1 flex flex-col">
+    <!-- Top Glass Navigation -->
+    <header class="glass-bar sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-tealbrand-600 text-white flex items-center justify-center font-display font-bold text-sm tracking-wide shadow-sm">
+            CM
+          </div>
+          <div>
+            <h1 class="font-display font-semibold text-base text-ink leading-tight">COEMA-AI</h1>
+            <p class="text-xs text-muted">KNUST BMED High-Rigor Marking Scheme</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div id="providerBadges" class="hidden sm:flex items-center gap-1.5 mr-1"></div>
+          <button id="testAiHeaderBtn" onclick="runAiTest(false)" title="Verify that your AI API key is working"
+            class="px-3 py-1.5 rounded-xl glass-inset hover:bg-white/80 text-xs font-semibold text-tealbrand-700 transition">
+            Test AI
+          </button>
+          <button onclick="openSettings()" class="px-3.5 py-1.5 rounded-xl glass-inset hover:bg-white/80 text-xs font-medium text-ink transition">
+            AI Keys
+          </button>
+          <a href="/api/export/excel" class="px-4 py-1.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-xs font-semibold transition shadow-sm">
+            Export Excel
+          </a>
+          <a href="/api/export/csv" class="px-3 py-1.5 rounded-xl glass-inset hover:bg-white/80 text-xs font-medium text-muted hover:text-ink transition">
+            CSV
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-5 sm:px-8 py-8 space-y-6 flex-1">
+      <!-- Upload Actions: Batch All vs Individual Read & Verify -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Batch Upload All & Grade -->
+        <div id="batchDropZone" class="lg:col-span-2 glass-pane rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-tealbrand-600/40 transition">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-tealbrand-50/90 text-tealbrand-700 border border-tealbrand-600/15 mb-2.5">
+                Batch Grading
+              </span>
+              <h2 class="font-display text-xl font-semibold text-ink">Upload all reports &amp; grade automatically</h2>
+              <p class="text-sm text-muted mt-1.5 leading-relaxed">
+                Drop multiple <span class="text-ink font-medium">.pdf</span>, <span class="text-ink font-medium">.docx</span>, or a Google Drive <span class="text-ink font-medium">.zip</span> archive here, or select an entire folder.
+              </p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer select-none shrink-0 glass-inset px-3 py-2 rounded-xl">
+              <input id="useAiToggle" type="checkbox" checked class="accent-tealbrand-600 rounded w-3.5 h-3.5" />
+              <span>AI Grading</span>
+            </label>
+          </div>
+
+          <input id="batchFileInput" type="file" multiple accept=".pdf,.docx,.zip" class="hidden" />
+          <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden" />
+
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <button onclick="document.getElementById('batchFileInput').click()"
+              class="px-4 py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white text-sm font-medium transition shadow-sm">
+              Upload All Files
+            </button>
+            <button onclick="document.getElementById('folderInput').click()"
+              class="px-4 py-2.5 rounded-xl glass-inset hover:bg-white/85 text-ink text-sm font-medium transition">
+              Select Folder
+            </button>
+            <button onclick="openGDriveModal('batch')"
+              class="px-4 py-2.5 rounded-xl bg-tealbrand-50/90 hover:bg-tealbrand-100/90 border border-tealbrand-600/20 text-tealbrand-800 text-sm font-medium transition">
+              Google Drive Link
+            </button>
+            <button onclick="scanFolder(false)"
+              class="px-3.5 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-white/60 transition">
+              Scan ./reports
+            </button>
+            <button id="retryFailedBtn" onclick="retryFailedReports()"
+              class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50/90 hover:bg-amber-100/90 border border-amber-300/60 text-amber-900 text-sm font-semibold transition">
+              ↻ Retry Failed
+            </button>
+          </div>
+
+          <!-- Live Progress Bar -->
+          <div id="batchBanner" class="hidden mt-5 pt-4 border-t border-slate-200/70">
+            <div class="flex items-center justify-between text-sm mb-2">
+              <span id="batchStatusText" class="font-medium text-tealbrand-700">Marking reports...</span>
+              <span id="batchCountText" class="tabular text-muted font-medium">0 / 0</span>
+            </div>
+            <div class="w-full h-2 bg-white/70 rounded-full overflow-hidden">
+              <div id="batchBar" class="h-full bg-tealbrand-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="batchErrorBanner" class="hidden mt-3 p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-800 text-sm"></div>
+        </div>
+
+        <!-- Individual Document Upload -> Open Directly in Side-by-Side Reader -->
+        <div class="glass-pane rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-300/40 mb-2.5">
+              Verify &amp; Adjust
+            </span>
+            <h2 class="font-display text-lg font-semibold text-ink">Read an individual report</h2>
+            <p class="text-sm text-muted mt-1.5 leading-relaxed">
+              Open one report side-by-side with the AI’s marking to read through and adjust any score freely.
+            </p>
+          </div>
+          <input id="singleFileInput" type="file" accept=".pdf,.docx" class="hidden" />
+          <div class="mt-5 space-y-2.5">
+            <button id="singleUploadBtn" onclick="document.getElementById('singleFileInput').click()"
+              class="w-full px-4 py-2.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-sm font-semibold transition shadow-sm">
+              + Upload Single Report &amp; Read
+            </button>
+            <button onclick="openGDriveModal('single')"
+              class="w-full px-4 py-2.5 rounded-xl glass-inset hover:bg-white/85 text-ink text-sm font-medium transition">
+              Read Single Report from Google Drive
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimalist Glass Metrics Strip -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl px-5 py-4">
+          <p class="text-xs font-medium text-muted">Reports Marked</p>
+          <div class="flex items-baseline gap-2.5 mt-1.5">
+            <span id="statTotal" class="font-display text-3xl font-bold text-ink tabular">0</span>
+            <span id="statReviewed" class="text-xs text-tealbrand-700 font-semibold">0 reviewed</span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl px-5 py-4">
+          <p class="text-xs font-medium text-muted">Average Mark</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span id="statAvgScore" class="font-display text-3xl font-bold text-ink tabular">0%</span>
+            <span class="text-xs text-muted">C.O.E.MA</span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl px-5 py-4">
+          <p class="text-xs font-medium text-muted">Token Savings</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span id="statSavings" class="font-display text-3xl font-bold text-tealbrand-600 tabular">0%</span>
+            <span id="statTokensUsed" class="text-xs text-muted tabular">0 used</span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl px-5 py-4">
+          <p class="text-xs font-medium text-muted">Attention Flags</p>
+          <div class="flex flex-col gap-1 mt-1.5">
+            <span class="text-sm font-semibold text-amber-700 tabular"><span id="statMissingAtt">0</span> missing forms</span>
+            <span class="text-sm font-semibold text-rose-700 tabular"><span id="statPlag">0</span> similarity alerts</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clean Glass Reports List -->
+      <section class="glass-pane rounded-3xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="setFilter('all')" id="flt-all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-white">All</button>
+            <button onclick="setFilter('unreviewed')" id="flt-unreviewed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted hover:bg-white/60">Needs Review</button>
+            <button onclick="setFilter('missing_att')" id="flt-missing_att" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted hover:bg-white/60">Missing Log/Appraisal</button>
+            <button onclick="setFilter('plagiarism')" id="flt-plagiarism" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted hover:bg-white/60">Similarity ≥ 35%</button>
+            <button onclick="setFilter('ai_gen')" id="flt-ai_gen" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted hover:bg-white/60">AI-Generated</button>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="searchInput" oninput="renderTable()" type="text" placeholder="Search name, index no., file..."
+              class="flex-1 sm:w-64 px-4 py-2 text-sm rounded-xl glass-inset focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30 transition" />
+            <button onclick="openClearAllModal()" title="Clear all marked reports at once"
+              class="px-3.5 py-2 rounded-xl border border-rose-200/90 bg-rose-50/75 hover:bg-rose-100/90 text-rose-700 text-xs font-semibold transition shrink-0">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="text-xs font-semibold text-muted border-b border-white/70 bg-white/35">
+              <tr>
+                <th class="py-3.5 px-6">Student &amp; Document</th>
+                <th class="py-3.5 px-3">Index No.</th>
+                <th class="py-3.5 px-3">Mark &amp; Grade</th>
+                <th class="py-3.5 px-3">Attachments</th>
+                <th class="py-3.5 px-3">Similarity</th>
+                <th class="py-3.5 px-3">Status</th>
+                <th class="py-3.5 px-6 text-right"></th>
+              </tr>
+            </thead>
+            <tbody id="reportsBody" class="divide-y divide-white/60 text-sm">
+              <tr>
+                <td colspan="7" class="py-16 text-center text-muted text-sm">
+                  No reports yet. Upload your student reports above to begin.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 2: SIDE-BY-SIDE GLASS READER & MARKING STUDIO ==================== -->
+  <div id="studioView" class="hidden fixed inset-0 z-40 studio-bg flex flex-col">
+    <!-- Minimalist Glass Studio Header -->
+    <header class="h-16 glass-bar px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="closeStudio()" class="px-3 py-1.5 rounded-xl hover:bg-white/70 text-sm font-medium text-muted hover:text-ink transition flex items-center gap-1">
+          ← Back
+        </button>
+        <div class="h-5 w-px bg-slate-300/60"></div>
+        <div class="min-w-0">
+          <h2 id="studioTitle" class="font-display text-base font-semibold text-ink truncate">Student Name</h2>
+          <p id="studioSub" class="text-xs text-muted truncate">filename.pdf</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Prev / Next Navigation -->
+        <div class="hidden md:flex items-center rounded-xl overflow-hidden glass-inset">
+          <button onclick="navigateStudio(-1)" title="Previous report" class="px-3 py-1.5 hover:bg-white/80 text-sm text-ink transition">‹</button>
+          <span id="studioCounter" class="px-2.5 text-xs text-muted font-medium tabular">1 / 1</span>
+          <button onclick="navigateStudio(1)" title="Next report" class="px-3 py-1.5 hover:bg-white/80 text-sm text-ink transition">›</button>
+        </div>
+
+        <!-- Upload another single doc right from Studio -->
+        <button onclick="document.getElementById('singleFileInput').click()"
+          class="hidden sm:inline-flex px-3 py-1.5 rounded-xl glass-inset hover:bg-white/85 text-xs font-medium text-ink transition">
+          + Local File
+        </button>
+        <button onclick="openGDriveModal('single')"
+          class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-tealbrand-50/90 hover:bg-tealbrand-100/90 border border-tealbrand-600/20 text-xs font-semibold text-tealbrand-800 transition">
+          + Drive Link
+        </button>
+
+        <!-- Live Total Score Badge -->
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-tealbrand-50/90 backdrop-blur border border-tealbrand-600/20">
+          <span id="liveTotal" class="font-display text-lg font-bold text-tealbrand-700 tabular">0.0</span>
+          <span class="text-xs text-tealbrand-700/70">/100</span>
+          <span id="liveGrade" class="ml-1 px-2 py-0.5 rounded-md bg-tealbrand-600 text-white text-xs font-bold">F</span>
+        </div>
+
+        <button onclick="saveReview()" class="px-4 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-sm font-semibold transition shadow-sm">
+          Save &amp; Approve
+        </button>
+      </div>
+    </header>
+
+    <!-- Split Workspace: Left = Document Glass Pane, Right = Interactive Marking Glass Pane -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden p-3 sm:p-4 gap-3 sm:gap-4">
+      <!-- LEFT GLASS PANE: Document Reader -->
+      <section class="lg:w-[55%] h-[46vh] lg:h-full glass-pane rounded-3xl flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 bg-white/55 backdrop-blur border-b border-white/75 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1 bg-white/55 p-1 rounded-xl border border-white/80">
+              <button id="tabPdfBtn" onclick="setReaderMode('pdf')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm">
+                Original Document
+              </button>
+              <button id="tabTextBtn" onclick="setReaderMode('text')" class="px-3 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink">
+                Clean Text / OCR
+              </button>
+            </div>
+
+            <!-- Turnitin-Style Similarity Highlight Toggle -->
+            <button id="simToggleBtn" onclick="toggleSimilarityHighlight()"
+              title="Toggle Turnitin-style visual highlighting of passages matching other reports"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/80 bg-white/60 hover:bg-white/90 text-xs font-semibold text-ink transition">
+              <span id="simToggleDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition"></span>
+              <span id="simToggleLabel">Highlight Similarities</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div id="zoomControls" class="flex items-center gap-1 bg-white/60 px-2 py-1 rounded-xl border border-white/80 text-xs">
+              <button onclick="adjustZoom(-15)" class="px-1.5 hover:text-tealbrand-700 font-bold">−</button>
+              <span id="zoomLabel" class="tabular text-muted w-11 text-center font-medium">100%</span>
+              <button onclick="adjustZoom(15)" class="px-1.5 hover:text-tealbrand-700 font-bold">+</button>
+            </div>
+            <a id="downloadOrigLink" href="#" target="_blank" class="text-xs font-semibold text-tealbrand-700 hover:underline">
+              Download ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Turnitin-Style Match Overview Bar (shown when Highlight Similarities is ON) -->
+        <div id="simOverviewBar" class="hidden px-4 py-3 bg-white/70 backdrop-blur border-b border-white/80 space-y-2 shrink-0"></div>
+
+        <!-- Visual Original PDF Page Viewer -->
+        <div id="pdfViewer" class="flex-1 overflow-y-auto p-4 sm:p-6 hidden">
+          <div id="pdfPagesList" class="mx-auto space-y-5 transition-all" style="max-width: 100%"></div>
+        </div>
+
+        <!-- Clean Editorial Text Reader (for DOCX & PDF text/OCR view) -->
+        <div id="textReader" class="flex-1 overflow-y-auto p-5 sm:p-8 hidden">
+          <div id="textReaderPages" class="max-w-2xl mx-auto space-y-6"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT GLASS PANE: Interactive Marking & Intuition Controls -->
+      <section class="lg:w-[45%] flex-1 lg:h-full overflow-y-auto glass-pane rounded-3xl p-5 sm:p-6 space-y-5">
+        <!-- Quick Audit Pills & Student Details Toggle -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-muted">Automated Checks</span>
+            <div class="flex items-center gap-3">
+              <button onclick="regradeCurrent()" class="text-xs font-semibold text-tealbrand-700 hover:underline">↻ Re-run AI</button>
+              <button onclick="toggleStudentEdit()" class="text-xs font-medium text-muted hover:text-ink">Edit Details</button>
+            </div>
+          </div>
+
+          <!-- 1-Click Lecturer Track Override: In-Person | Hybrid | Online Course -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-xs font-medium text-muted">Placement Track:</span>
+            <div class="inline-flex items-center p-0.5 rounded-xl glass-inset gap-0.5">
+              <button id="mode-in_person" onclick="setTrackMode('in_person')" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink transition">In-Person</button>
+              <button id="mode-hybrid" onclick="setTrackMode('hybrid')" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink transition">Hybrid</button>
+              <button id="mode-online_course" onclick="setTrackMode('online_course')" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink transition">Online Course</button>
+            </div>
+          </div>
+
+          <div id="auditPills" class="flex flex-wrap gap-2"></div>
+          <div id="auditFlags" class="space-y-2"></div>
+
+          <!-- Collapsible Student Details Editor -->
+          <div id="studentEditBox" class="hidden pt-3.5 border-t border-slate-200/70 grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-muted">Student Name</label>
+              <input id="editName" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-muted">Index Number</label>
+              <input id="editIndex" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-muted">Reference Number</label>
+              <input id="editRef" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-muted">Programme</label>
+              <input id="editProg" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-muted">Host Facility / Company</label>
+              <input id="editComp" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-muted">Training Period</label>
+              <input id="editPeriod" class="w-full mt-1 px-3 py-1.5 text-sm rounded-xl glass-inset focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BMED Hard Safeguard Ceilings Alert (shown only when triggered) -->
+        <div id="safeguardBanner" class="hidden glass-card rounded-2xl p-4 border-rose-300/80 bg-rose-50/85 space-y-1.5"></div>
+
+        <!-- Examiner's 5-Point Rapid Audit Checklist (BMED Table 14) -->
+        <div id="checklistCard" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand-700 block">Examiner’s 5-Point Rapid Audit</span>
+          <div id="checklistRows" class="space-y-2"></div>
+        </div>
+
+        <!-- Criteria Header + Reset to AI -->
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display text-xs font-bold uppercase tracking-wider text-muted">
+            BMED C.O.E.MA Marks — Adjust Freely
+          </h3>
+          <button onclick="resetAllToAI()" class="text-xs font-medium text-muted hover:text-tealbrand-700 transition">
+            Reset all to AI marks
+          </button>
+        </div>
+
+        <!-- Tactile Interactive Rubric Glass Cards -->
+        <div id="rubricCards" class="space-y-3.5"></div>
+
+        <!-- AI Marker Decision Brief & Lecturer Moderation Notes -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-tealbrand-700 mb-1.5">AI Marking Brief — Decision &amp; Moderation Suggestions</p>
+            <p id="studioAiRemarks" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="pt-3 border-t border-slate-200/70">
+            <label class="text-xs font-bold uppercase tracking-wider text-muted block mb-1.5">Lecturer Moderation Notes</label>
+            <textarea id="editLecturerNotes" rows="3" placeholder="Record your final judgement or moderation notes (exported to Excel)..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl glass-inset focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30 transition"></textarea>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="deleteCurrent()" class="text-sm font-medium text-rose-600 hover:text-rose-700">Delete report</button>
+            <button onclick="saveReview()" class="px-5 py-2.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-sm font-semibold transition shadow-sm">
+              Save &amp; Mark Reviewed
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAR ALL CONFIRMATION MODAL ==================== -->
+  <div id="clearAllModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-pane rounded-3xl shadow-2xl w-full max-w-md overflow-hidden bg-white/90">
+      <div class="px-6 py-4 border-b border-white/80 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-base font-semibold text-ink">Clear All Marks &amp; Reports?</h2>
+          <p class="text-xs text-muted mt-0.5">Your saved AI API keys will remain untouched.</p>
+        </div>
+        <button onclick="closeClearAllModal()" class="text-muted hover:text-ink text-base">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <p class="text-slate-700 leading-relaxed">
+          This will remove all <b id="clearAllCount">0</b> marked report(s) and scores from your dashboard so you can start fresh or re-mark with updated settings.
+        </p>
+        <label class="flex items-start gap-2.5 p-3.5 rounded-2xl glass-inset cursor-pointer text-xs text-slate-700">
+          <input id="clearDeleteFilesCheck" type="checkbox" class="mt-0.5 accent-rose-600 rounded" />
+          <span>
+            <b class="text-ink">Also delete uploaded PDF/DOCX files from <code>./reports</code></b><br />
+            Leave unchecked if you want to keep the files on disk and re-scan them later.
+          </span>
+        </label>
+      </div>
+      <div class="px-6 py-4 bg-white/45 border-t border-white/75 flex justify-end gap-2.5">
+        <button onclick="closeClearAllModal()" class="px-4 py-2 rounded-xl glass-inset text-sm font-medium text-ink">Cancel</button>
+        <button id="confirmClearAllBtn" onclick="confirmClearAll()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm">
+          Clear All Marks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE DRIVE IMPORT MODAL ==================== -->
+  <div id="gdriveModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-pane rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden bg-white/85">
+      <div class="px-6 py-4 border-b border-white/80 flex items-center justify-between">
+        <div>
+          <h2 id="gdriveModalTitle" class="font-display text-base font-semibold text-ink">Import from Google Drive</h2>
+          <p id="gdriveModalSub" class="text-xs text-muted mt-0.5">Paste a shared Drive folder, PDF/DOCX file, or Google Doc link</p>
+        </div>
+        <button onclick="closeGDriveModal()" class="text-muted hover:text-ink text-base">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="font-semibold text-ink block mb-1.5">Google Drive Link</label>
+          <input id="gdriveUrlInput" type="url"
+            placeholder="https://drive.google.com/file/d/... or /drive/folders/..."
+            class="w-full px-4 py-2.5 rounded-xl glass-inset focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30 text-sm" />
+          <p class="text-xs text-muted mt-2 leading-relaxed">
+            Ensure the file or folder is set to <span class="text-ink font-medium">Anyone with the link → Viewer</span> (not restricted to KNUST/organization accounts). For private folders, right-click the folder in Google Drive → <span class="text-ink font-medium">Download (.zip)</span> and drop the ZIP into <span class="text-ink font-medium">Upload All Files</span>.
+          </p>
+        </div>
+        <details id="gdriveApiKeyDetails" class="glass-inset rounded-xl p-3.5">
+          <summary class="text-xs font-medium text-muted cursor-pointer">Folder has 50+ reports? (Optional Drive API Key)</summary>
+          <input id="gdriveApiKeyInput" type="password" placeholder="Optional Google Drive API v3 key for large folders"
+            class="w-full mt-2.5 px-3.5 py-2 rounded-xl border border-line bg-white text-sm" />
+        </details>
+      </div>
+      <div class="px-6 py-4 bg-white/45 border-t border-white/75 flex justify-end gap-2.5">
+        <button onclick="closeGDriveModal()" class="px-4 py-2 rounded-xl glass-inset text-sm font-medium text-ink">Cancel</button>
+        <button id="gdriveSubmitBtn" onclick="submitGDriveImport()" class="px-5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-sm font-semibold transition shadow-sm">
+          Import &amp; Grade
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-pane rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden bg-white/85">
+      <div class="px-6 py-4 border-b border-white/80 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-base font-semibold text-ink">Free-Tier AI Providers</h2>
+          <p class="text-xs text-muted mt-0.5">Automatic failover across Gemini, Groq &amp; OpenRouter</p>
+        </div>
+        <button onclick="closeSettings()" class="text-muted hover:text-ink text-base">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="p-4 rounded-2xl glass-inset space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-ink">1. Google Gemini (Free Tier)</span>
+            <span id="setGemStatus" class="text-xs"></span>
+          </div>
+          <input id="setGemKey" type="password" placeholder="Paste Gemini key (aistudio.google.com/apikey)" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-sm" />
+          <input id="setGemModel" type="text" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-muted text-sm" />
+        </div>
+
+        <div class="p-4 rounded-2xl glass-inset space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-ink">2. Groq (Free Tier)</span>
+            <span id="setGroqStatus" class="text-xs"></span>
+          </div>
+          <input id="setGroqKey" type="password" placeholder="Paste Groq key (console.groq.com/keys)" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-sm" />
+          <input id="setGroqModel" type="text" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-muted text-sm" />
+        </div>
+
+        <div class="p-4 rounded-2xl glass-inset space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-ink">3. OpenRouter (Free Models)</span>
+            <span id="setOrStatus" class="text-xs"></span>
+          </div>
+          <input id="setOrKey" type="password" placeholder="Paste OpenRouter key (openrouter.ai/keys)" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-sm" />
+          <input id="setOrModel" type="text" class="w-full px-3.5 py-2 rounded-xl border border-line bg-white text-muted text-sm" />
+        </div>
+        <div id="aiTestResultBox" class="hidden p-3.5 rounded-2xl border text-xs space-y-1"></div>
+      </div>
+      <div class="px-6 py-4 bg-white/45 border-t border-white/75 flex items-center justify-between gap-2">
+        <button onclick="runAiTest(true)" class="px-4 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 border border-tealbrand-600/25 text-tealbrand-800 text-xs font-semibold transition">
+          ⚡ Test AI Connection
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeSettings()" class="px-4 py-2 rounded-xl glass-inset text-sm font-medium text-ink">Cancel</button>
+          <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-sm font-semibold shadow-sm">Save Keys</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allReports = [];
+    let filteredReports = [];
+    let rubricDef = {};
+    let checklistItems = [];
+    let activeFilter = 'all';
+    let currentReport = null;
+    let currentReaderMode = 'pdf';
+    let currentZoomPct = 100;
+    let highlightSimEnabled = false;
+    let currentSimDetails = null;
+    let currentTextPages = [];
+    let pollTimer = null;
+
+    async function init() {
+      const rubRes = await fetch('/api/rubric');
+      const rubJson = await rubRes.json();
+      rubricDef = rubJson.rubric || {};
+      checklistItems = rubJson.checklist_items || [];
+      setupUploads();
+      await refreshAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function letterGrade(score) {
+      if (score >= 70) return { g: 'A', cls: 'bg-tealbrand-600 text-white' };
+      if (score >= 60) return { g: 'B', cls: 'bg-sky-600 text-white' };
+      if (score >= 50) return { g: 'C', cls: 'bg-amber-600 text-white' };
+      if (score >= 40) return { g: 'D', cls: 'bg-orange-600 text-white' };
+      return { g: 'F', cls: 'bg-rose-600 text-white' };
+    }
+
+    async function refreshAll() {
+      const [statsRes, repRes] = await Promise.all([fetch('/api/stats'), fetch('/api/reports')]);
+      const stats = await statsRes.json();
+      const repData = await repRes.json();
+      allReports = repData.reports || [];
+
+      document.getElementById('statTotal').textContent = stats.total_reports;
+      document.getElementById('statReviewed').textContent = `${stats.reviewed_count} reviewed`;
+      document.getElementById('statSavings').textContent = `${stats.avg_token_savings_pct}%`;
+      document.getElementById('statTokensUsed').textContent = `${stats.total_llm_tokens_used.toLocaleString()} tok`;
+      document.getElementById('statAvgScore').textContent = `${stats.avg_total_score}%`;
+      document.getElementById('statMissingAtt').textContent = stats.missing_attachments;
+      document.getElementById('statPlag').textContent = stats.plagiarism_alerts;
+
+      const badgesEl = document.getElementById('providerBadges');
+      const provs = stats.configured_providers || [];
+      if (provs.length === 0) {
+        badgesEl.innerHTML = `<span class="px-3 py-1 rounded-full text-xs bg-amber-50/90 text-amber-800 border border-amber-200">0-Token Mode</span>`;
+      } else {
+        badgesEl.innerHTML = provs.map(p =>
+          `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-tealbrand-50/90 text-tealbrand-700 border border-tealbrand-600/20 uppercase">${p}</span>`
+        ).join('');
+      }
+
+      const b = stats.batch || {};
+      const banner = document.getElementById('batchBanner');
+      const errBanner = document.getElementById('batchErrorBanner');
+      if (b.running) {
+        banner.classList.remove('hidden');
+        document.getElementById('batchStatusText').textContent = `Marking: ${b.current_file || 'starting...'}`;
+        document.getElementById('batchCountText').textContent = `${b.completed} / ${b.total}`;
+        const pct = b.total ? Math.round((b.completed / b.total) * 100) : 0;
+        document.getElementById('batchBar').style.width = `${pct}%`;
+        if (!pollTimer) pollTimer = setInterval(refreshAll, 1800);
+      } else {
+        banner.classList.add('hidden');
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+      if (b.errors && b.errors.length) {
+        errBanner.classList.remove('hidden');
+        errBanner.innerHTML = `<b>Batch error(s):</b> ` + b.errors.map(e => escapeHtml(e)).join('<br>');
+      } else {
+        errBanner.classList.add('hidden');
+      }
+
+      renderTable();
+      const errCount = allReports.filter(r => r.status === 'error' || r.status === 'deterministic_only').length;
+      const retryBtn = document.getElementById('retryFailedBtn');
+      if (retryBtn) {
+        retryBtn.classList.toggle('hidden', errCount === 0);
+        retryBtn.textContent = `↻ Retry ${errCount} Failed`;
+      }
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted hover:bg-white/60 transition';
+      });
+      const active = document.getElementById(`flt-${f}`);
+      if (active) active.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-white transition';
+      renderTable();
+      const errCount = allReports.filter(r => r.status === 'error' || r.status === 'deterministic_only').length;
+      const retryBtn = document.getElementById('retryFailedBtn');
+      if (retryBtn) {
+        retryBtn.classList.toggle('hidden', errCount === 0);
+        retryBtn.textContent = `↻ Retry ${errCount} Failed`;
+      }
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      filteredReports = allReports.filter(r => {
+        if (activeFilter === 'unreviewed' && r.reviewed) return false;
+        if (activeFilter === 'missing_att' && r.attachment_gate_passed) return false;
+        if (activeFilter === 'plagiarism' && r.max_plagiarism_pct < 35) return false;
+        if (activeFilter === 'ai_gen') {
+          const isAi = Boolean((r.deterministic && r.deterministic.ai_generated_flagged) || (r.safeguard_caps && r.safeguard_caps.ai_generated_document));
+          if (!isAi) return false;
+        }
+        if (q) {
+          const hay = `${r.student_name} ${r.index_number} ${r.programme} ${r.company_name} ${r.filename}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('reportsBody');
+      if (!filteredReports.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-16 text-center text-muted text-sm">No matching reports found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredReports.map(r => {
+        const lg = letterGrade(r.total_score);
+        const det = r.deterministic || {};
+        const mode = r.internship_mode || det.internship_mode || (det.is_online_course ? 'online_course' : 'in_person');
+        const attDot = mode === 'online_course'
+          ? `<span class="inline-flex items-center gap-1.5 text-sky-700 font-medium"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Online Course${det.has_completion_certificate ? ' (Cert ✓)' : ' (Exempt)'}</span>`
+          : mode === 'hybrid'
+            ? (r.attachment_gate_passed
+                ? `<span class="inline-flex items-center gap-1.5 text-tealbrand-700 font-medium"><span class="w-2 h-2 rounded-full bg-tealbrand-600"></span>Hybrid (Complete)</span>`
+                : `<span class="inline-flex items-center gap-1.5 text-amber-700 font-medium"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Hybrid (Missing form)</span>`)
+            : r.attachment_gate_passed
+              ? `<span class="inline-flex items-center gap-1.5 text-tealbrand-700 font-medium"><span class="w-2 h-2 rounded-full bg-tealbrand-600"></span>Complete</span>`
+              : `<span class="inline-flex items-center gap-1.5 text-amber-700 font-medium"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Missing form</span>`;
+
+        const plagText = r.max_plagiarism_pct >= 35
+          ? `<span class="text-rose-700 font-semibold tabular">${r.max_plagiarism_pct.toFixed(0)}%</span>`
+          : `<span class="text-muted tabular">${r.max_plagiarism_pct.toFixed(0)}%</span>`;
+
+        const statusPill = r.reviewed
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-tealbrand-50 text-tealbrand-700">Approved</span>`
+          : r.status === 'graded'
+            ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white/80 text-ink border border-line">AI Marked</span>`
+            : r.status === 'error'
+              ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700" title="${escapeHtml(r.error_message)}">Error</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800">Pre-screened</span>`;
+
+        const isAiFlagged = Boolean(det.ai_generated_flagged || (r.safeguard_caps && r.safeguard_caps.ai_generated_document));
+        const aiBadge = isAiFlagged
+          ? `<span class="ml-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">AI-Gen</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-white/55 transition cursor-pointer group" onclick="openStudio(${r.id})">
+            <td class="py-4 px-6">
+              <div class="font-semibold text-ink text-sm flex items-center flex-wrap">${escapeHtml(r.student_name)}${aiBadge}</div>
+              <div class="text-xs text-muted truncate max-w-[280px] mt-0.5">${escapeHtml(r.filename)} • ${r.page_count}p</div>
+            </td>
+            <td class="py-4 px-3 font-mono text-sm text-muted">${escapeHtml(r.index_number)}</td>
+            <td class="py-4 px-3">
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-ink tabular">${r.total_score.toFixed(1)}%</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${lg.cls}">${lg.g}</span>
+              </div>
+            </td>
+            <td class="py-4 px-3 text-sm">${attDot}</td>
+            <td class="py-4 px-3 text-sm">${plagText}</td>
+            <td class="py-4 px-3">${statusPill}</td>
+            <td class="py-4 px-6 text-right">
+              <span class="text-sm font-semibold text-tealbrand-700 opacity-80 group-hover:opacity-100 transition">
+                Read &amp; Adjust →
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setupUploads() {
+      const dz = document.getElementById('batchDropZone');
+      const batchIn = document.getElementById('batchFileInput');
+      const folderIn = document.getElementById('folderInput');
+      const singleIn = document.getElementById('singleFileInput');
+
+      dz.ondragover = e => { e.preventDefault(); dz.classList.add('ring-2', 'ring-tealbrand-600/40'); };
+      dz.ondragleave = () => dz.classList.remove('ring-2', 'ring-tealbrand-600/40');
+      dz.ondrop = e => {
+        e.preventDefault();
+        dz.classList.remove('ring-2', 'ring-tealbrand-600/40');
+        if (e.dataTransfer.files.length) uploadBatch(e.dataTransfer.files);
+      };
+
+      batchIn.onchange = () => { if (batchIn.files.length) uploadBatch(batchIn.files); batchIn.value = ''; };
+      folderIn.onchange = () => { if (folderIn.files.length) uploadBatch(folderIn.files); folderIn.value = ''; };
+      singleIn.onchange = () => { if (singleIn.files.length) uploadSingleAndRead(singleIn.files[0]); singleIn.value = ''; };
+    }
+
+    async function uploadBatch(fileList) {
+      const valid = Array.from(fileList).filter(f => /\.(pdf|docx|zip)$/i.test(f.name) && !f.name.startsWith('~$'));
+      if (!valid.length) { showToast('No .pdf, .docx, or .zip files found in selection.'); return; }
+      const fd = new FormData();
+      valid.forEach(f => fd.append('files', f));
+      const useAi = document.getElementById('useAiToggle').checked;
+      showToast(`Uploading ${valid.length} report(s) for marking...`);
+      await fetch(`/api/upload?use_ai=${useAi}`, { method: 'POST', body: fd });
+      await refreshAll();
+    }
+
+    async function uploadSingleAndRead(file) {
+      const btn = document.getElementById('singleUploadBtn');
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Marking report...'; }
+      showToast(`Analyzing ${file.name}...`);
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const useAi = document.getElementById('useAiToggle').checked;
+        const res = await fetch(`/api/upload-single?use_ai=${useAi}`, { method: 'POST', body: fd });
+        if (!res.ok) {
+          let msg = 'Failed to process report.';
+          try { const d = await res.json(); msg = d.detail || msg; } catch {}
+          throw new Error(msg);
+        }
+        const report = await res.json();
+        await refreshAll();
+        await openStudio(report.id);
+        const provLabel = report.status === 'graded'
+          ? `AI graded via ${report.provider_used} (${report.llm_total_tokens} tokens)`
+          : (report.error_message ? `Pre-screened (AI note: ${report.error_message})` : 'Ready to read & verify.');
+        showToast(provLabel);
+      } catch (err) {
+        showToast(err.message || 'Failed to process report.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
+    }
+
+    async function retryFailedReports() {
+      const res = await fetch('/api/retry-failed', { method: 'POST' });
+      const data = await res.json();
+      if (!data.started && data.message) showToast(data.message);
+      else showToast(`Retrying ${data.count} failed report(s)...`);
+      await refreshAll();
+    }
+
+    async function scanFolder(forceRegrade) {
+      const useAi = document.getElementById('useAiToggle').checked;
+      const res = await fetch('/api/scan-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ use_ai: useAi, force_regrade: forceRegrade }),
+      });
+      const data = await res.json();
+      if (!data.started && data.message) showToast(data.message);
+      else showToast(`Batch started for ${data.count} report(s).`);
+      await refreshAll();
+    }
+
+    /* ==================== STUDIO (SIDE-BY-SIDE READER + INTUITION MARKER) ==================== */
+    async function openStudio(reportId) {
+      const res = await fetch(`/api/reports/${reportId}`);
+      currentReport = await res.json();
+      const r = currentReport;
+
+      document.getElementById('studioTitle').textContent = `${r.student_name} (${r.index_number})`;
+      document.getElementById('studioSub').textContent = `${r.filename} • ${r.page_count}p • ${r.provider_used || '0-token'} (${r.llm_total_tokens} tok, ${r.token_savings_pct}% saved)`;
+
+      const idx = filteredReports.findIndex(x => x.id === r.id);
+      document.getElementById('studioCounter').textContent = idx >= 0 ? `${idx + 1} / ${filteredReports.length}` : '1 / 1';
+
+      document.getElementById('editName').value = r.student_name || '';
+      document.getElementById('editIndex').value = r.index_number || '';
+      document.getElementById('editRef').value = r.reference_number || '';
+      document.getElementById('editProg').value = r.programme || '';
+      document.getElementById('editComp').value = r.company_name || '';
+      document.getElementById('editPeriod').value = r.training_period || '';
+      document.getElementById('studioAiRemarks').textContent = r.overall_remarks || 'No AI summary available yet.';
+      document.getElementById('editLecturerNotes').value = r.lecturer_notes || '';
+      document.getElementById('studentEditBox').classList.add('hidden');
+
+      document.getElementById('downloadOrigLink').href = `/api/reports/${r.id}/file`;
+      const isPdf = r.file_type === 'pdf';
+      document.getElementById('tabPdfBtn').classList.toggle('hidden', !isPdf);
+      currentZoomPct = 100;
+      document.getElementById('zoomLabel').textContent = '100%';
+      highlightSimEnabled = false;
+      currentSimDetails = null;
+      currentTextPages = [];
+      updateSimToggleUI();
+      document.getElementById('simOverviewBar').classList.add('hidden');
+      setReaderMode(isPdf ? 'pdf' : 'text');
+      if (isPdf) {
+        renderPdfPages(r.id, r.page_count || 1);
+      }
+      loadTextReader(r.id);
+
+      const det = r.deterministic || {};
+      const mode = r.internship_mode || det.internship_mode || (det.is_online_course ? 'online_course' : 'in_person');
+      updateTrackButtonsUI(mode);
+      const attPills = mode === 'online_course'
+        ? [
+            pillHtml('Track', 'Online Course (Log/Appraisal Exempt)', true),
+            pillHtml('Certificate', det.has_completion_certificate ? 'Detected' : 'Not detected', true),
+          ]
+        : [
+            ...(mode === 'hybrid' ? [pillHtml('Track', 'Hybrid (On-Site + Online)', true)] : []),
+            pillHtml('Log Sheet', det.has_login_sheet ? 'Attached' : 'Missing', det.has_login_sheet),
+            pillHtml('Appraisal Form', det.has_appraisal_form ? 'Attached' : 'Missing', det.has_appraisal_form),
+          ];
+      const isAiFlagged = Boolean(det.ai_generated_flagged || (r.safeguard_caps && r.safeguard_caps.ai_generated_document));
+      const pills = [
+        ...attPills,
+        pillHtml('AI Forensics', isAiFlagged ? 'AI-Generated Flag' : (det.ai_suspicion_level || 'Low'), !isAiFlagged),
+        pillHtml('Tables/Text', `${Math.round((det.table_to_text_ratio || 0) * 100)}%`, !det.table_summary_risk),
+        pillHtml('Figures', `${det.figure_caption_count || 0} (${det.figure_sequence_ok ? 'Seq OK' : 'Out of order'})`, det.figure_sequence_ok !== false),
+        pillHtml('Alignment', `${Math.round((det.alignment_score || 0) * 100)}%`, (det.alignment_score || 0) >= 0.45),
+        pillHtml('IEEE Refs', `${det.ieee_compliant_count || 0}/${det.reference_count || 0}${det.ieee_one_to_one_match ? ' (1:1)' : ''}`, (det.reference_count || 0) > 0 && det.ieee_compliant_count > 0),
+        pillHtml('Similarity', `${r.max_plagiarism_pct.toFixed(0)}%`, r.max_plagiarism_pct < 35),
+      ];
+      document.getElementById('auditPills').innerHTML = pills.join('');
+
+      // Render BMED Hard Safeguard Ceilings & AI-Generated Forensics banner if any triggered
+      const caps = r.safeguard_caps || {};
+      const capAlerts = [];
+      if (caps.ai_generated_document || det.ai_generated_flagged) {
+        const ev = (det.ai_forensic_evidence || []).map(e => escapeHtml(e)).join('; ');
+        capAlerts.push(`<b>AI-Generated Document Flagged (Expression capped ≤ 4.0/10):</b> ${ev || 'Strong AI template/generation indicators detected — inspect original document.'}`);
+      }
+      if (caps.activities_table_summary_cap) capAlerts.push('<b>Table-Summary Ceiling (Activities ≤ 13.5/30):</b> Weekly tasks appear compressed into short table rows/one-liners without substantive prose.');
+      if (caps.results_rehash_cap) capAlerts.push('<b>Anti-Summary Ceiling (Results ≤ 7.5/20):</b> Results/Observations appear to rehash weekly logs or list generic skills without analytical synthesis.');
+      if (caps.swap_test_ai_padding) capAlerts.push('<b>Swap-Test Warning:</b> Multiple generic/AI-padded paragraphs detected that could apply to any company.');
+      if (caps.logbook_contradiction_found) capAlerts.push('<b>Logbook Contradiction Flagged:</b> Possible discrepancy between report text and attached log sheets — verify manually.');
+      const sgEl = document.getElementById('safeguardBanner');
+      if (capAlerts.length) {
+        sgEl.classList.remove('hidden');
+        sgEl.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-rose-700">BMED Anti-Summary / Integrity Safeguards Triggered</div>` +
+          capAlerts.map(a => `<div class="text-xs text-rose-900 leading-relaxed">• ${a}</div>`).join('');
+      } else {
+        sgEl.classList.add('hidden');
+      }
+
+      // Render Examiner's 5-Point Rapid Audit Checklist
+      const chk = r.examiner_checklist || {};
+      const chkCard = document.getElementById('checklistCard');
+      const chkKeys = checklistItems.length ? checklistItems : Object.keys(chk).map(k => [k, k.replace(/_/g, ' ')]);
+      const validChk = chkKeys.filter(([k]) => chk[k]);
+      if (validChk.length) {
+        chkCard.classList.remove('hidden');
+        document.getElementById('checklistRows').innerHTML = validChk.map(([k, label]) => {
+          const item = chk[k];
+          const st = (item.status || 'Caution').toLowerCase();
+          const badge = st === 'pass'
+            ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-600/20 shrink-0">✓ Pass</span>`
+            : st === 'fail'
+              ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">✕ Fail</span>`
+              : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">! Check</span>`;
+          return `
+            <div class="flex items-start gap-2.5 text-xs">
+              ${badge}
+              <div class="leading-relaxed text-slate-700"><b class="text-ink">${escapeHtml(label)}:</b> ${escapeHtml(item.note || '')}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        chkCard.classList.add('hidden');
+      }
+
+      const flags = det.flags || [];
+      const plagMatches = (r.plagiarism && r.plagiarism.matches) || [];
+      let flagsHtml = '';
+      if (plagMatches.length) {
+        flagsHtml += `<div class="px-3.5 py-2 rounded-xl bg-rose-50/90 border border-rose-200 text-rose-800 text-xs">
+          <b>Similar reports:</b> ${plagMatches.map(m => `${escapeHtml(m.filename)} (${m.similarity_pct}%)`).join(', ')}
+        </div>`;
+      }
+      if (flags.length) {
+        flagsHtml += flags.map(f =>
+          `<div class="px-3.5 py-2 rounded-xl bg-amber-50/85 border border-amber-200/80 text-amber-900 text-xs">• ${escapeHtml(f)}</div>`
+        ).join('');
+      }
+      if (r.error_message) {
+        flagsHtml += `<div class="px-3.5 py-2 rounded-xl bg-rose-50/90 border border-rose-200 text-rose-700 text-xs">${escapeHtml(r.error_message)}</div>`;
+      }
+      document.getElementById('auditFlags').innerHTML = flagsHtml;
+
+      renderRubricCards(r);
+      document.getElementById('studioView').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function pillHtml(label, value, ok) {
+      const style = ok
+        ? 'bg-tealbrand-50/90 text-tealbrand-800 border-tealbrand-600/20'
+        : 'bg-amber-50/90 text-amber-900 border-amber-300/60';
+      return `<span class="px-3 py-1 rounded-xl border text-xs ${style}"><span class="opacity-75">${label}:</span> <b>${value}</b></span>`;
+    }
+
+    function setReaderMode(mode) {
+      currentReaderMode = mode;
+      const pdfViewer = document.getElementById('pdfViewer');
+      const textReader = document.getElementById('textReader');
+      const zoomCtrl = document.getElementById('zoomControls');
+      const tabPdf = document.getElementById('tabPdfBtn');
+      const tabText = document.getElementById('tabTextBtn');
+
+      if (mode === 'pdf') {
+        pdfViewer.classList.remove('hidden');
+        textReader.classList.add('hidden');
+        zoomCtrl.classList.remove('hidden');
+        tabPdf.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm';
+        tabText.className = 'px-3 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink';
+      } else {
+        pdfViewer.classList.add('hidden');
+        textReader.classList.remove('hidden');
+        zoomCtrl.classList.add('hidden');
+        tabText.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm';
+        tabPdf.className = 'px-3 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink';
+      }
+    }
+
+    function renderPdfPages(reportId, pageCount, preserveScroll = false) {
+      const viewer = document.getElementById('pdfViewer');
+      const prevScroll = preserveScroll ? viewer.scrollTop : 0;
+      const list = document.getElementById('pdfPagesList');
+      list.style.width = `${currentZoomPct}%`;
+      const matchesMap = (highlightSimEnabled && currentSimDetails && currentSimDetails.matches_by_page) || {};
+      let html = '';
+      for (let p = 1; p <= pageCount; p++) {
+        const pMatches = matchesMap[String(p)] || [];
+        const matchBadge = (highlightSimEnabled && pMatches.length > 0)
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">${pMatches.length} similar region${pMatches.length > 1 ? 's' : ''}</span>`
+          : '';
+        const hlParam = highlightSimEnabled ? '&highlight=true' : '';
+        html += `
+          <div id="pdf-page-${p}" class="bg-white/95 rounded-2xl shadow-md border ${pMatches.length ? 'border-rose-300/80' : 'border-white'} overflow-hidden">
+            <div class="px-3.5 py-1.5 bg-slate-50/90 border-b border-slate-200/70 flex items-center justify-between text-xs font-medium text-muted">
+              <span>Page ${p} of ${pageCount}</span>
+              ${matchBadge}
+            </div>
+            <img src="/api/reports/${reportId}/page/${p}.png?dpi=145${hlParam}"
+                 alt="Page ${p}"
+                 loading="${p <= 2 ? 'eager' : 'lazy'}"
+                 class="w-full h-auto block select-none" />
+          </div>
+        `;
+      }
+      list.innerHTML = html;
+      viewer.scrollTop = prevScroll;
+    }
+
+    function adjustZoom(delta) {
+      currentZoomPct = Math.max(60, Math.min(180, currentZoomPct + delta));
+      document.getElementById('zoomLabel').textContent = `${currentZoomPct}%`;
+      document.getElementById('pdfPagesList').style.width = `${currentZoomPct}%`;
+    }
+
+    async function loadTextReader(reportId) {
+      const container = document.getElementById('textReaderPages');
+      container.innerHTML = `<p class="text-sm text-muted text-center py-8">Loading readable text...</p>`;
+      try {
+        const res = await fetch(`/api/reports/${reportId}/content`);
+        const data = await res.json();
+        currentTextPages = data.pages || [];
+        renderTextReaderPages();
+      } catch {
+        container.innerHTML = `<p class="text-sm text-rose-600 text-center py-8">Could not load document preview.</p>`;
+      }
+    }
+
+    function applyInlineHighlights(rawText, pageMatches) {
+      if (!highlightSimEnabled || !pageMatches || !pageMatches.length) {
+        return escapeHtml(rawText || '');
+      }
+      let html = escapeHtml(rawText || '');
+      // Sort longest passages first so nested phrases don't break HTML tags
+      const sorted = [...pageMatches].sort((a, b) => (b.text || '').length - (a.text || '').length);
+      for (const m of sorted) {
+        const phrase = (m.text || '').trim();
+        if (phrase.length < 18) continue;
+        // Build a whitespace-flexible regex on escaped text
+        const escPhrase = escapeHtml(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+        try {
+          const re = new RegExp(`(${escPhrase})`, 'i');
+          const tip = escapeHtml(`Source [${m.source_num}]: ${m.matched_student_name} (${m.matched_filename})`);
+          html = html.replace(
+            re,
+            `<mark title="${tip}" style="background:${m.color_bg}; border-bottom:2px solid ${m.color_border}; border-radius:4px; padding:1px 3px; color:#18181B;"><sup style="background:${m.color_hex}; color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:4px; margin-right:3px;">${m.source_num}</sup>$1</mark>`
+          );
+        } catch {}
+      }
+      return html;
+    }
+
+    function renderTextReaderPages() {
+      const container = document.getElementById('textReaderPages');
+      const matchesMap = (highlightSimEnabled && currentSimDetails && currentSimDetails.matches_by_page) || {};
+      container.innerHTML = currentTextPages.map(p => {
+        const pMatches = matchesMap[String(p.page_number)] || [];
+        const matchBadge = (highlightSimEnabled && pMatches.length > 0)
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${pMatches.length} match${pMatches.length > 1 ? 'es' : ''}</span>`
+          : '';
+        const bodyHtml = applyInlineHighlights(p.text || '', pMatches);
+        const ocrHtml = p.ocr_text ? `\n\n[Scanned OCR Text]\n${escapeHtml(p.ocr_text)}` : '';
+        return `
+          <article id="text-page-${p.page_number}" class="bg-white/90 backdrop-blur rounded-2xl border ${pMatches.length ? 'border-rose-300/80' : 'border-white'} p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-200/70">
+              <span class="text-xs font-semibold text-muted uppercase tracking-wider">Page ${p.page_number}</span>
+              <div class="flex items-center gap-2">
+                ${matchBadge}
+                ${p.is_scanned ? '<span class="px-2.5 py-0.5 rounded-full text-xs bg-amber-50 text-amber-800 border border-amber-200">Scanned Page (OCR)</span>' : ''}
+              </div>
+            </div>
+            <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-sans">${bodyHtml}${ocrHtml}</div>
+          </article>
+        `;
+      }).join('') || `<p class="text-sm text-muted text-center py-8">No extractable text found.</p>`;
+    }
+
+    function updateSimToggleUI() {
+      const btn = document.getElementById('simToggleBtn');
+      const dot = document.getElementById('simToggleDot');
+      const lbl = document.getElementById('simToggleLabel');
+      if (!btn) return;
+      if (highlightSimEnabled) {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-rose-300 bg-rose-50/95 text-xs font-semibold text-rose-700 shadow-sm transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200 transition';
+        lbl.textContent = 'Similarities ON';
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/80 bg-white/60 hover:bg-white/90 text-xs font-semibold text-ink transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 transition';
+        lbl.textContent = 'Highlight Similarities';
+      }
+    }
+
+    async function toggleSimilarityHighlight() {
+      if (!currentReport) return;
+      highlightSimEnabled = !highlightSimEnabled;
+      updateSimToggleUI();
+      const bar = document.getElementById('simOverviewBar');
+
+      if (!highlightSimEnabled) {
+        bar.classList.add('hidden');
+        if (currentReport.file_type === 'pdf') {
+          renderPdfPages(currentReport.id, currentReport.page_count || 1, true);
+        }
+        renderTextReaderPages();
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `<div class="text-xs text-muted">Scanning report passages against all uploaded reports...</div>`;
+
+      try {
+        if (!currentSimDetails || currentSimDetails.report_id !== currentReport.id) {
+          const res = await fetch(`/api/reports/${currentReport.id}/similarity-details`);
+          currentSimDetails = await res.json();
+        }
+        renderSimOverviewBar(currentSimDetails);
+        if (currentReport.file_type === 'pdf') {
+          renderPdfPages(currentReport.id, currentReport.page_count || 1, true);
+        }
+        renderTextReaderPages();
+      } catch (err) {
+        bar.innerHTML = `<div class="text-xs text-rose-600">Could not load similarity highlights.</div>`;
+      }
+    }
+
+    function renderSimOverviewBar(sim) {
+      const bar = document.getElementById('simOverviewBar');
+      if (!sim || !sim.total_matched_passages) {
+        bar.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-tealbrand-700 font-semibold">✓ No overlapping passages found against other uploaded reports.</span>
+            <span class="text-muted">0% matched text</span>
+          </div>
+        `;
+        return;
+      }
+
+      const sourcesHtml = (sim.sources || []).map(s => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium border"
+              style="background:${s.color_bg}; border-color:${s.color_border}; color:#18181B;">
+          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold text-white" style="background:${s.color_hex};">${s.source_num}</span>
+          <span>${escapeHtml(s.student_name)}</span>
+          <span class="opacity-70">(${s.match_count} match${s.match_count > 1 ? 'es' : ''}, ${s.similarity_pct}%)</span>
+        </span>
+      `).join('');
+
+      const pagesHtml = (sim.pages_with_matches || []).map(p => `
+        <button onclick="jumpToPage(${p})"
+          class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-xs font-semibold text-ink hover:text-rose-700 transition tabular">
+          p.${p}
+        </button>
+      `).join('');
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-ink">
+            Matched Passages: <span class="text-rose-600">${sim.total_matched_passages}</span>
+            <span class="text-muted font-normal ml-1">(${sim.overall_similarity_pct}% overlapping text)</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-medium text-muted">Jump to:</span>
+            ${pagesHtml}
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${sourcesHtml}</div>
+      `;
+    }
+
+    function jumpToPage(pageNum) {
+      const elId = currentReaderMode === 'pdf' ? `pdf-page-${pageNum}` : `text-page-${pageNum}`;
+      const el = document.getElementById(elId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bandBadgeHtml(key, val) {
+      const meta = rubricDef[key];
+      if (!meta || !meta.bands) return '';
+      const [hMin] = meta.bands.high;
+      const [pMin] = meta.bands.partial;
+      if (val >= hMin) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-600/20">High Rigor</span>`;
+      if (val >= pMin) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300/50">Partial</span>`;
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Lazy / Flawed</span>`;
+    }
+
+    function renderRubricCards(r) {
+      const container = document.getElementById('rubricCards');
+      container.innerHTML = Object.entries(rubricDef).map(([key, meta]) => {
+        const aiVal = (r.ai_scores && r.ai_scores[key] !== undefined) ? Number(r.ai_scores[key]) : 0;
+        const effVal = (r.effective_scores && r.effective_scores[key] !== undefined) ? Number(r.effective_scores[key]) : aiVal;
+        const just = (r.justifications && r.justifications[key]) || '';
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-[15px] font-semibold text-ink leading-snug">${escapeHtml(meta.label)}</h4>
+                  <span id="band-${key}">${bandBadgeHtml(key, effVal)}</span>
+                </div>
+                <p class="text-[13.5px] text-slate-600 mt-1 leading-relaxed">${escapeHtml(just)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="nudgeScore('${key}', -0.5, ${meta.max_marks})"
+                    class="w-8 h-8 rounded-xl glass-inset hover:bg-white text-ink font-bold text-sm flex items-center justify-center transition">−</button>
+                  <input type="number" step="0.5" min="0" max="${meta.max_marks}"
+                    id="num-${key}" data-rubric-key="${key}" data-ai="${aiVal}" data-max="${meta.max_marks}"
+                    value="${effVal}"
+                    oninput="syncFromNumber('${key}')"
+                    class="score-input w-16 text-center py-1.5 rounded-xl border border-slate-200/90 bg-white/90 font-display font-bold text-sm text-ink tabular focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30" />
+                  <button onclick="nudgeScore('${key}', 0.5, ${meta.max_marks})"
+                    class="w-8 h-8 rounded-xl glass-inset hover:bg-white text-ink font-bold text-sm flex items-center justify-center transition">+</button>
+                </div>
+                <div class="flex items-center justify-end gap-2 mt-1.5 text-xs">
+                  <span class="text-muted tabular">AI: ${aiVal.toFixed(1)} / ${meta.max_marks}</span>
+                  <span id="delta-${key}" class="font-semibold tabular"></span>
+                </div>
+              </div>
+            </div>
+            <input type="range" step="0.5" min="0" max="${meta.max_marks}"
+              id="rng-${key}" value="${effVal}"
+              oninput="syncFromSlider('${key}')"
+              class="mark-slider w-full" />
+          </div>
+        `;
+      }).join('');
+      recalcLiveTotal();
+    }
+
+    function nudgeScore(key, delta, maxVal) {
+      const num = document.getElementById(`num-${key}`);
+      const next = Math.max(0, Math.min(maxVal, Math.round(((parseFloat(num.value) || 0) + delta) * 2) / 2));
+      num.value = next;
+      document.getElementById(`rng-${key}`).value = next;
+      recalcLiveTotal();
+    }
+
+    function syncFromSlider(key) {
+      const val = document.getElementById(`rng-${key}`).value;
+      document.getElementById(`num-${key}`).value = val;
+      recalcLiveTotal();
+    }
+
+    function syncFromNumber(key) {
+      const num = document.getElementById(`num-${key}`);
+      const maxVal = parseFloat(num.dataset.max);
+      let val = parseFloat(num.value);
+      if (isNaN(val)) val = 0;
+      val = Math.max(0, Math.min(maxVal, val));
+      document.getElementById(`rng-${key}`).value = val;
+      recalcLiveTotal();
+    }
+
+    function resetAllToAI() {
+      document.querySelectorAll('.score-input').forEach(inp => {
+        const key = inp.dataset.rubricKey;
+        const ai = parseFloat(inp.dataset.ai) || 0;
+        inp.value = ai;
+        document.getElementById(`rng-${key}`).value = ai;
+      });
+      recalcLiveTotal();
+      showToast('Restored AI marks.');
+    }
+
+    function recalcLiveTotal() {
+      let sum = 0;
+      document.querySelectorAll('.score-input').forEach(inp => {
+        const key = inp.dataset.rubricKey;
+        const val = parseFloat(inp.value) || 0;
+        const ai = parseFloat(inp.dataset.ai) || 0;
+        sum += val;
+        const diff = Math.round((val - ai) * 10) / 10;
+        const bandEl = document.getElementById(`band-${key}`);
+        if (bandEl) bandEl.innerHTML = bandBadgeHtml(key, val);
+        const deltaEl = document.getElementById(`delta-${key}`);
+        if (deltaEl) {
+          if (diff > 0) { deltaEl.textContent = `+${diff.toFixed(1)}`; deltaEl.className = 'font-semibold tabular text-tealbrand-600'; }
+          else if (diff < 0) { deltaEl.textContent = `${diff.toFixed(1)}`; deltaEl.className = 'font-semibold tabular text-rose-600'; }
+          else { deltaEl.textContent = ''; }
+        }
+      });
+      document.getElementById('liveTotal').textContent = sum.toFixed(1);
+      const lg = letterGrade(sum);
+      const gEl = document.getElementById('liveGrade');
+      gEl.textContent = lg.g;
+      gEl.className = `ml-1 px-2 py-0.5 rounded-md text-xs font-bold ${lg.cls}`;
+    }
+
+    function updateTrackButtonsUI(activeMode) {
+      ['in_person', 'hybrid', 'online_course'].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        if (!el) return;
+        if (m === activeMode) {
+          el.className = m === 'online_course'
+            ? 'mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm transition'
+            : 'mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-tealbrand-600 text-white shadow-sm transition';
+        } else {
+          el.className = 'mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-muted hover:text-ink transition';
+        }
+      });
+    }
+
+    async function setTrackMode(mode) {
+      if (!currentReport) return;
+      const res = await fetch(`/api/reports/${currentReport.id}/mode`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ internship_mode: mode }),
+      });
+      if (!res.ok) { showToast('Could not update placement track.'); return; }
+      await refreshAll();
+      await openStudio(currentReport.id);
+      const label = mode === 'online_course' ? 'Online Course (Log/Appraisal Exempt)' : mode === 'hybrid' ? 'Hybrid' : 'In-Person';
+      showToast(`Track set to ${label}`);
+    }
+
+    function toggleStudentEdit() {
+      document.getElementById('studentEditBox').classList.toggle('hidden');
+    }
+
+    async function saveReview() {
+      if (!currentReport) return;
+      const manual_scores = {};
+      document.querySelectorAll('.score-input').forEach(inp => {
+        manual_scores[inp.dataset.rubricKey] = parseFloat(inp.value) || 0;
+      });
+      await fetch(`/api/reports/${currentReport.id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          manual_scores,
+          lecturer_notes: document.getElementById('editLecturerNotes').value,
+          reviewed: true,
+          student_name: document.getElementById('editName').value,
+          index_number: document.getElementById('editIndex').value,
+          reference_number: document.getElementById('editRef').value,
+          programme: document.getElementById('editProg').value,
+          company_name: document.getElementById('editComp').value,
+          training_period: document.getElementById('editPeriod').value,
+        }),
+      });
+      showToast('Marks saved & report approved ✓');
+      await refreshAll();
+    }
+
+    async function navigateStudio(step) {
+      if (!currentReport || filteredReports.length < 2) return;
+      const idx = filteredReports.findIndex(x => x.id === currentReport.id);
+      if (idx < 0) return;
+      const nextIdx = (idx + step + filteredReports.length) % filteredReports.length;
+      await openStudio(filteredReports[nextIdx].id);
+    }
+
+    async function regradeCurrent() {
+      if (!currentReport) return;
+      const useAi = document.getElementById('useAiToggle').checked;
+      showToast('Re-grading report with latest analyzer...');
+      const res = await fetch(`/api/reports/${currentReport.id}/regrade?use_ai=${useAi}`, { method: 'POST' });
+      if (res.ok) {
+        await refreshAll();
+        await openStudio(currentReport.id);
+        showToast('Re-graded successfully ✓');
+      } else {
+        showToast('Re-grade failed.');
+      }
+    }
+
+    async function deleteCurrent() {
+      if (!currentReport || !confirm('Remove this report from the workspace?')) return;
+      await fetch(`/api/reports/${currentReport.id}`, { method: 'DELETE' });
+      closeStudio();
+      await refreshAll();
+      showToast('Report removed.');
+    }
+
+    function closeStudio() {
+      document.getElementById('studioView').classList.add('hidden');
+      document.getElementById('pdfPagesList').innerHTML = '';
+      document.body.classList.remove('overflow-hidden');
+      currentReport = null;
+    }
+
+    /* ==================== CLEAR ALL MARKS ==================== */
+    function openClearAllModal() {
+      document.getElementById('clearAllCount').textContent = allReports.length;
+      document.getElementById('clearDeleteFilesCheck').checked = false;
+      document.getElementById('clearAllModal').classList.remove('hidden');
+    }
+    function closeClearAllModal() {
+      document.getElementById('clearAllModal').classList.add('hidden');
+    }
+    async function confirmClearAll() {
+      const delFiles = document.getElementById('clearDeleteFilesCheck').checked;
+      const btn = document.getElementById('confirmClearAllBtn');
+      btn.disabled = true;
+      btn.textContent = 'Clearing...';
+      try {
+        const res = await fetch(`/api/reports?delete_files=${delFiles}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || 'Could not clear reports.');
+          return;
+        }
+        closeClearAllModal();
+        await refreshAll();
+        const extra = delFiles ? ` and deleted ${data.deleted_files} file(s)` : ' (files kept in ./reports)';
+        showToast(`Cleared ${data.cleared_reports} marked report(s)${extra}.`);
+      } catch {
+        showToast('Failed to clear reports.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Clear All Marks';
+      }
+    }
+
+    /* ==================== GOOGLE DRIVE IMPORT ==================== */
+    let gdriveMode = 'batch';
+
+    function openGDriveModal(mode = 'batch') {
+      gdriveMode = mode;
+      const isSingle = mode === 'single';
+      document.getElementById('gdriveModalTitle').textContent = isSingle
+        ? 'Read Single Report from Google Drive'
+        : 'Import Batch from Google Drive';
+      document.getElementById('gdriveModalSub').textContent = isSingle
+        ? 'Downloads, marks, and opens the report side-by-side right away'
+        : 'Paste a shared Drive folder, PDF/DOCX file, or Google Doc link';
+      document.getElementById('gdriveUrlInput').placeholder = isSingle
+        ? 'https://drive.google.com/file/d/... or https://docs.google.com/document/d/...'
+        : 'https://drive.google.com/drive/folders/...';
+      document.getElementById('gdriveSubmitBtn').textContent = isSingle
+        ? 'Import, Grade & Read'
+        : 'Import & Grade';
+      document.getElementById('gdriveApiKeyDetails').classList.toggle('hidden', isSingle);
+      document.getElementById('gdriveModal').classList.remove('hidden');
+      document.getElementById('gdriveUrlInput').focus();
+    }
+    function closeGDriveModal() {
+      document.getElementById('gdriveModal').classList.add('hidden');
+    }
+    async function submitGDriveImport() {
+      const url = document.getElementById('gdriveUrlInput').value.trim();
+      const apiKey = document.getElementById('gdriveApiKeyInput').value.trim();
+      if (!url) { showToast('Please paste a Google Drive link.'); return; }
+      const isSingle = gdriveMode === 'single';
+      const btn = document.getElementById('gdriveSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = isSingle ? 'Downloading & marking...' : 'Downloading...';
+      try {
+        const useAi = document.getElementById('useAiToggle').checked;
+        const endpoint = isSingle ? '/api/import-gdrive-single' : '/api/import-gdrive';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, use_ai: useAi, gdrive_api_key: apiKey }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || 'Google Drive import failed.');
+          return;
+        }
+        closeGDriveModal();
+        document.getElementById('gdriveUrlInput').value = '';
+        await refreshAll();
+        if (isSingle && data.id) {
+          await openStudio(data.id);
+          const provLabel = data.status === 'graded'
+            ? `Loaded & AI graded via ${data.provider_used} (${data.llm_total_tokens} tok)`
+            : 'Report loaded in side-by-side reader.';
+          showToast(provLabel);
+        } else {
+          showToast(`Imported ${data.count} report(s) from Google Drive — grading started!`);
+        }
+      } catch (err) {
+        showToast('Could not connect to Google Drive.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isSingle ? 'Import, Grade & Read' : 'Import & Grade';
+      }
+    }
+
+    /* ==================== SETTINGS ==================== */
+    async function openSettings() {
+      const res = await fetch('/api/settings');
+      const s = await res.json();
+      document.getElementById('setGemStatus').innerHTML = s.gemini_configured ? '<span class="text-tealbrand-600 font-semibold">✓ Saved</span>' : '<span class="text-muted">Not set</span>';
+      document.getElementById('setGroqStatus').innerHTML = s.groq_configured ? '<span class="text-tealbrand-600 font-semibold">✓ Saved</span>' : '<span class="text-muted">Not set</span>';
+      document.getElementById('setOrStatus').innerHTML = s.openrouter_configured ? '<span class="text-tealbrand-600 font-semibold">✓ Saved</span>' : '<span class="text-muted">Not set</span>';
+      document.getElementById('setGemKey').value = '';
+      document.getElementById('setGroqKey').value = '';
+      document.getElementById('setOrKey').value = '';
+      document.getElementById('setGemModel').value = s.gemini_model;
+      document.getElementById('setGroqModel').value = s.groq_model;
+      document.getElementById('setOrModel').value = s.openrouter_model;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    async function runAiTest(inModal) {
+      const box = document.getElementById('aiTestResultBox');
+      const hdrBtn = document.getElementById('testAiHeaderBtn');
+      if (hdrBtn) { hdrBtn.disabled = true; hdrBtn.textContent = 'Testing...'; }
+      if (inModal && box) {
+        box.className = 'p-3.5 rounded-2xl border border-line bg-white/70 text-xs text-muted';
+        box.textContent = 'Pinging configured free-tier AI provider(s)...';
+        box.classList.remove('hidden');
+      }
+      try {
+        const res = await fetch('/api/test-ai', { method: 'POST' });
+        const data = await res.json();
+        const lines = (data.results || []).map(r =>
+          r.ok
+            ? `<div class="text-tealbrand-700 font-semibold">✓ ${r.provider.toUpperCase()} (${escapeHtml(r.model)}): Connected (${r.latency_ms}ms)</div>`
+            : `<div class="text-rose-700 font-semibold">✕ ${r.provider.toUpperCase()} (${escapeHtml(r.model)}): ${escapeHtml(r.detail)}</div>`
+        );
+        if (!lines.length) lines.push(`<div class="text-amber-800">${escapeHtml(data.message || 'No AI keys configured.')}</div>`);
+
+        if (inModal && box) {
+          box.className = data.ok
+            ? 'p-3.5 rounded-2xl border border-tealbrand-600/30 bg-tealbrand-50/90 text-xs space-y-1'
+            : 'p-3.5 rounded-2xl border border-rose-200 bg-rose-50/90 text-xs space-y-1';
+          box.innerHTML = lines.join('');
+        } else {
+          const summary = (data.results || []).map(r =>
+            r.ok ? `✓ ${r.provider.toUpperCase()} ready (${r.latency_ms}ms)` : `✕ ${r.provider.toUpperCase()} failed`
+          ).join(' | ') || data.message || 'No AI keys configured';
+          showToast(summary);
+          if (!data.ok) openSettings();
+        }
+      } catch (e) {
+        showToast('AI connection test failed.');
+      } finally {
+        if (hdrBtn) { hdrBtn.disabled = false; hdrBtn.textContent = 'Test AI'; }
+      }
+    }
+
+    async function saveSettings() {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gemini_api_key: document.getElementById('setGemKey').value,
+          gemini_model: document.getElementById('setGemModel').value,
+          groq_api_key: document.getElementById('setGroqKey').value,
+          groq_model: document.getElementById('setGroqModel').value,
+          openrouter_api_key: document.getElementById('setOrKey').value,
+          openrouter_model: document.getElementById('setOrModel').value,
+        }),
+      });
+      closeSettings();
+      await refreshAll();
+      showToast('AI provider keys updated.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>

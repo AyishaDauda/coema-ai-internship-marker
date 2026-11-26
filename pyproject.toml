@@ -1,0 +1,27 @@
+[project]
+name = "coema-ai"
+version = "2.0.0"
+description = "Token-smart containerized AI marking assistant for KNUST BMED C.O.E.MA internship reports"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 125
+target-version = "py310"
+exclude = [".venv", "data", "exports", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = [
+    "E501",  # long prompt strings & regex lines
+    "B008",  # FastAPI File()/Query() defaults in function signatures
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
