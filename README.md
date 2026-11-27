@@ -3,7 +3,7 @@
 [![CI — Lint, Security, Pytest & Docker](https://github.com/emmakowu3579-ui/coema-ai-internship-marker/actions/workflows/ci.yml/badge.svg)](https://github.com/emmakowu3579-ui/coema-ai-internship-marker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A production-ready, containerized, human-in-the-loop AI marking platform built for the **KNUST College of Engineering — Biomedical Engineering (BMED) Calibrated C.O.E.MA Marking Scheme** (`100%`).
+A production-ready, containerized, human-in-the-loop AI marking platform built for the **KNUST College of Engineering — Department of Computer and Biomedical Engineering (BMED) Calibrated C.O.E.MA Marking Scheme** (`100%`).
 
 Designed to run reliably on **free-tier AI quotas** by combining **zero-token local document forensics, OCR, and Turnitin-style similarity highlighting** with **section-aware compression** and a **resilient multi-provider AI router**.
 
