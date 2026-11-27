@@ -1,0 +1,23 @@
+{
+  "name": "COEMA-AI Marking Studio",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng && pip install --no-cache-dir -r requirements-dev.txt && mkdir -p data exports reports && chmod 777 data exports reports",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "COEMA-AI Web Studio",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff"
+      ]
+    }
+  }
+}

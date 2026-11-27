@@ -33,104 +33,105 @@ Designed to run reliably on **free-tier AI quotas** by combining **zero-token lo
 
 ---
 
-## Fork, Clone & Run Locally
+## Getting Started (Choose Your Setup Path)
 
-Anyone can fork and run **COEMA-AI** locally in under 3 minutes using **Docker** (recommended — zero OS setup) or a **local Python virtual environment**.
+| Setup Path | Best For | What You Need Installed |
+|---|---|---|
+| **Path 1 — GitHub Codespaces** | Zero local setup (runs in your browser) | Only a free GitHub account (nothing installed locally) |
+| **Path 2 — 1-Click Local Launcher** | Fresh PC with **no Docker & no libraries** | Only Python 3.10+ (auto-installs all libraries & opens browser) |
+| **Path 3 — Docker Compose *(Recommended)*** | Most reliable local run with full OCR | Docker Desktop + Git |
+| **Path 4 — Manual Python `.venv`** | Developers customizing code locally | Git + Python 3.10+ + Tesseract OCR |
 
-### Prerequisites
-- **Git**
-- **One of the following runtimes:**
-  - **Docker Desktop** (Windows/macOS) or Docker Engine + Compose (Linux) — *recommended, includes Tesseract OCR pre-configured*
-  - **OR** **Python 3.10+** and **Tesseract OCR** (optional if you only grade digital text PDFs, required for photographed log sheets & appraisal forms)
-- **At least one free AI API key** (no credit card required):
-  - **Google Gemini (Recommended Primary):** https://aistudio.google.com/apikey
-  - **Groq (Fast Secondary Failover):** https://console.groq.com/keys
-  - **OpenRouter (Free Fallback):** https://openrouter.ai/keys
+> **Free AI Key Needed (for all paths — no credit card required):**  
+> Grab at least one free API key before grading:
+> - **Google Gemini (Recommended Primary):** https://aistudio.google.com/apikey
+> - **Groq (Fast Secondary Failover):** https://console.groq.com/keys
+> - **OpenRouter (Free Fallback):** https://openrouter.ai/keys
 
 ---
 
-### Step 1: Fork & Clone the Repository
-1. Click **Fork** at the top-right of https://github.com/emmakowu3579-ui/coema-ai-internship-marker to create your own copy on GitHub.
-2. Clone your fork locally (replace `<your-username>` with your GitHub username):
+### Path 1 — Zero Install (Run in GitHub Codespaces)
+No Docker, no Python, no libraries, and no Git needed on your computer:
+1. Open https://github.com/emmakowu3579-ui/coema-ai-internship-marker (or your fork).
+2. Click the green **`<> Code`** button → **Codespaces** tab → **Create codespace on main**.
+3. Wait ~1–2 minutes while `.devcontainer/devcontainer.json` automatically installs Python 3.11, Tesseract OCR, all libraries, and Docker-in-Docker.
+4. In the Codespaces terminal, start the server using **either**:
+   - **Instant start (fastest):**
+     ```bash
+     uvicorn app.main:app --host 0.0.0.0 --port 8000
+     ```
+   - **OR Docker Compose (also supported inside Codespaces):**
+     ```bash
+     docker compose up --build -d
+     ```
+5. Click the **"Open in Browser"** popup for port `8000` (or open the **Ports** tab → port `8000`).
+
+---
+
+### Path 2 — Fresh PC (No Docker, No Libraries, No Git)
+If you do not have Docker or any Python packages installed:
+1. **Install Python 3.11** from https://www.python.org/downloads/  
+   *(Windows users: tick **"Add python.exe to PATH"** at the bottom of the installer!)*
+2. **Download the project:** Click **`<> Code`** → **Download ZIP** on GitHub and extract the folder. *(Or fork & `git clone` if you have Git.)*
+3. **Run the 1-click launcher** — it automatically creates an isolated `.venv`, installs every library from `requirements.txt`, prepares `.env`, starts the server, and opens the Web Studio in your browser:
+   - **Windows:** Double-click **`run_local.bat`**
+   - **macOS / Linux:**
+     ```bash
+     chmod +x run_local.sh
+     ./run_local.sh
+     ```
+   *(First run installs libraries in ~1–2 minutes; every launch after that starts in ~2 seconds.)*
+4. *(Optional — only needed for phone-photographed log sheets/appraisal forms)* Install **Tesseract OCR**:
+   - **Windows:** `winget install UB-Mannheim.TesseractOCR`
+   - **macOS:** `brew install tesseract`
+   - **Ubuntu / Debian:** `sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng`
+
+---
+
+### Path 3 — Fork, Clone & Run with Docker Compose (Recommended)
+Everything (Python 3.11, PyMuPDF, Tesseract OCR, FastAPI) is bundled inside one container:
+
+1. Click **Fork** at the top-right of https://github.com/emmakowu3579-ui/coema-ai-internship-marker, then clone your fork:
    ```bash
    git clone https://github.com/<your-username>/coema-ai-internship-marker.git
    cd coema-ai-internship-marker
    ```
-3. *(Optional)* Add the original repo as `upstream` so you can pull future updates easily:
+   *(Optional)* Track upstream updates:
    ```bash
    git remote add upstream https://github.com/emmakowu3579-ui/coema-ai-internship-marker.git
    ```
+2. *(Optional)* Pre-configure keys in `.env` (or skip and enter keys directly in the Web UI):
+   ```bash
+   cp .env.example .env          # macOS / Linux
+   Copy-Item .env.example .env   # Windows PowerShell
+   ```
+3. Build and launch the container:
+   ```bash
+   docker compose up --build -d
+   docker compose ps
+   ```
+   Open **http://localhost:8000** in your browser.  
+   To view logs or stop: `docker compose logs -f coema-ai` / `docker compose down`.
 
 ---
 
-### Step 2: Configure Environment Variables (Optional Pre-Setup)
-You can configure your free AI API keys **either** via the Web UI after startup (click **AI Keys** in the top bar) **or** ahead of time in a `.env` file:
-
-**macOS / Linux:**
+### Path 4 — Manual Python Virtual Environment (Developers)
 ```bash
-cp .env.example .env
-```
-**Windows (PowerShell):**
-```powershell
-Copy-Item .env.example .env
-```
-Open `.env` and paste at least one key (`GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`).  
-> **Privacy Note:** `.env`, `data/`, `exports/`, and student reports in `reports/` are strictly excluded by `.gitignore` and guarded by CI so your API keys and student files are never committed to Git.
-
----
-
-### Step 3: Run the App Locally
-
-#### Option A — Docker Compose (Recommended)
-Everything (Python 3.11, PyMuPDF, Tesseract OCR, FastAPI) is bundled inside the container:
-```bash
-docker compose up --build -d
-```
-Verify the container is healthy:
-```bash
-docker compose ps
+git clone https://github.com/<your-username>/coema-ai-internship-marker.git
+cd coema-ai-internship-marker
+python3 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install --upgrade pip && pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 Open **http://localhost:8000** in your browser.
 
-To view logs or stop the server:
-```bash
-docker compose logs -f coema-ai
-docker compose down
-```
-
-#### Option B — Local Python Virtual Environment (Without Docker)
-1. **Install Tesseract OCR** (for photographed KNUST log sheets, appraisals & certificates):
-   - **Windows:** `winget install UB-Mannheim.TesseractOCR` (then ensure `C:\Program Files\Tesseract-OCR` is in your system `PATH`)
-   - **macOS:** `brew install tesseract`
-   - **Ubuntu / Debian:** `sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng`
-2. **Create and activate a virtual environment:**
-   - **Windows (PowerShell):**
-     ```powershell
-     python -m venv .venv
-     .\.venv\Scripts\Activate.ps1
-     ```
-   - **macOS / Linux:**
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     ```
-3. **Install dependencies:**
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-4. **Start the local server:**
-   ```bash
-   uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-   ```
-5. Open **http://localhost:8000** in your browser.
-
 ---
 
-### Step 4: Verify & Grade Your First Batch
-1. Open **http://localhost:8000**.
-2. If you skipped `.env`, click **AI Keys** in the top bar, paste 1–3 free API keys, and click **Save Keys**.
-3. Click **Test AI** in the header — you should see a green `OK` latency badge for each configured provider.
+### First-Run Verification & Grading Workflow
+1. Open **http://localhost:8000** (or your Codespaces forwarded port `8000` URL).
+2. Click **AI Keys** in the top bar, paste 1–3 free API keys, and click **Save Keys** *(skipped if you already populated `.env`)*.
+3. Click **Test AI** in the header — confirm a green `OK` latency badge appears for each configured provider.
 4. Load reports using any of the 4 supported inputs:
    - **Upload Reports:** Select `.pdf`, `.docx`, or a `.zip` archive of reports.
    - **Import Google Drive:** Paste a public Drive folder/file link (or download a private folder as `.zip` and upload it).
@@ -138,11 +139,13 @@ docker compose down
    - **Read Single Report:** Quickly inspect & grade one local file or Drive link.
 5. Open any graded report in the **Side-by-Side Glass Studio** to inspect visual PDF pages, toggle **Highlight Similarities**, adjust criterion sliders or Track (`In-Person | Hybrid | Online Course`), and export the final **Excel (`.xlsx`)** or **CSV** marksheet.
 
+> **Privacy Note:** `.env`, `data/`, `exports/`, and student reports inside `reports/` are strictly ignored by `.gitignore` and blocked by CI so your API keys and student files are never committed to Git.
+
 ---
 
 ### Troubleshooting
 - **Port `8000` is already in use:** In `docker-compose.yml`, change `"8000:8000"` to `"8080:8000"` (or run `uvicorn app.main:app --port 8080`) and visit `http://localhost:8080`.
-- **Docker permission error on Linux bind mounts (`./data` or `./reports`):** Run `mkdir -p data exports reports && chmod 777 data exports reports` before `docker compose up -d`.
+- **Docker permission error on native Linux bind mounts (`./data` or `./reports`):** Run `mkdir -p data exports reports && chmod 777 data exports reports` before `docker compose up --build -d` *(handled automatically in GitHub Codespaces by `.devcontainer/devcontainer.json`)*.
 - **OCR skipped when running without Docker on Windows:** Confirm `tesseract --version` works in a new terminal, or set `ENABLE_OCR=false` in `.env` if you only grade digital text PDFs.
 - **Want a fresh slate without losing your API keys:** Use the **Clear All** button in the Web UI (preserves saved API keys while removing all graded reports from SQLite).
 
@@ -183,7 +186,10 @@ pytest --cov=app --cov-report=term-missing
 │   ├── main.py             # FastAPI backend, visual PDF renderer & batch worker
 │   └── static/index.html   # Minimalist frosted-glass Dashboard & Studio UI
 ├── tests/                  # Automated offline pytest suite
+├── .devcontainer/          # GitHub Codespaces 1-click zero-install config
 ├── .github/workflows/      # GitHub Actions CI & GHCR Docker release CD
+├── run_local.bat           # Windows 1-click local launcher (no Docker needed)
+├── run_local.sh            # macOS/Linux 1-click local launcher (no Docker needed)
 ├── Dockerfile              # Non-root Python 3.11 + Tesseract OCR + HEALTHCHECK
 └── docker-compose.yml
 ```
